@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: CPAL-1.0
+[Unit]
+Description=QLdns local caching resolver
+Documentation=file:@PREFIX@/share/doc/qldns-client/QLDNS_INSTALL.md
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=@SYSCONFDIR@/client.json
+
+[Service]
+Type=simple
+User=qldns
+Group=qldns
+ExecStartPre=@PREFIX@/bin/qldns-client check --config @SYSCONFDIR@/client.json
+ExecStart=@PREFIX@/bin/qldns-client daemon --config @SYSCONFDIR@/client.json
+Restart=on-failure
+RestartSec=2s
+RuntimeDirectory=qldns
+RuntimeDirectoryMode=0755
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+CapabilityBoundingSet=
+ReadWritePaths=/run/qldns
+
+[Install]
+WantedBy=multi-user.target

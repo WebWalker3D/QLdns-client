@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "listen": "127.0.0.1:5354",
+  "identity": "@SYSCONFDIR@/server.seed",
+  "zone": "@SYSCONFDIR@/zones.json",
+  "max_sessions": 64,
+  "per_ip_sessions": 8,
+  "timeout_ms": 10000
+}

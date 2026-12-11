@@ -1,0 +1,17 @@
+#!/sbin/openrc-run
+# SPDX-License-Identifier: CPAL-1.0
+description="QLdns authoritative Quantum Leap resolver"
+command="@PREFIX@/bin/qldns-server"
+command_args="serve --config @SYSCONFDIR@/server.json"
+command_user="qldns:qldns"
+command_background=true
+pidfile="/run/qldns-server.pid"
+required_files="@SYSCONFDIR@/server.json"
+
+depend() {
+    need net
+    after firewall
+}
+
+# serve validates the configuration after OpenRC drops to command_user. A root
+# preflight must not open a private key owned by the service user.

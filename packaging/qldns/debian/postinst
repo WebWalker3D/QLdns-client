@@ -1,0 +1,17 @@
+#!/bin/sh
+# SPDX-License-Identifier: CPAL-1.0
+set -e
+if [ "${1:-}" = configure ]; then
+    if ! id qldns >/dev/null 2>&1; then
+        adduser --system --group --no-create-home --home /nonexistent qldns
+    fi
+    # The directory is a package-owned empty container; never chown operator
+    # configuration files, identity keys, or a pre-existing directory recursively.
+    if [ ! -d /etc/qldns ]; then
+        mkdir -m 0750 /etc/qldns
+        chown root:qldns /etc/qldns
+    fi
+fi
+# No automatic starts or enablement: operators first provision a pinned resolver
+# and identity. They explicitly daemon-reload and enable/start after validation.
+exit 0

@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: CPAL-1.0
+name: Native Linux
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Install pinned Rust
+        run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
+      - name: Check source
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+          cargo build --locked
+      - name: Verify Linux packages
+        run: python3 -m unittest discover -s tests -p test_qldns_packaging.py -v
+  portable:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [x86_64-unknown-linux-musl, aarch64-unknown-linux-musl]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Install target
+        run: rustup toolchain install 1.100.1 --profile minimal --target ${{ matrix.target }}
+      - name: Build native static binary
+        env:
+          QLDNS_TARGET: ${{ matrix.target }}
+        run: |
+          if [ "$QLDNS_TARGET" = aarch64-unknown-linux-musl ]; then
+            export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER="$(rustc --print sysroot)/lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld"
+          fi
+          cargo build --locked --release --target "$QLDNS_TARGET"
+          python3 tools/package_qldns.py --binary-dir "target/$QLDNS_TARGET/release" --target "$QLDNS_TARGET" --output-dir dist --deb

@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "serial": 1,
+  "zones": ["ql"],
+  "negative_ttl": 30,
+  "records": []
+}

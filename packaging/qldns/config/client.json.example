@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "identity": "@SYSCONFDIR@/client.seed",
+  "socket": "/run/qldns/client.sock",
+  "resolvers": [
+    {
+      "address": "127.0.0.1:5354",
+      "server_public_key": "@SYSCONFDIR@/resolver.pub"
+    }
+  ],
+  "timeout_ms": 5000,
+  "cache_entries": 1024
+}

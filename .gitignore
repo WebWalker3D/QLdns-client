@@ -1,0 +1,7 @@
+target/
+dist/
+__pycache__/
+*.py[cod]
+*.seed
+*.pub
+.cargo/config.local.toml

@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: CPAL-1.0
+[Unit]
+Description=QLdns authoritative Quantum Leap resolver
+Documentation=file:@PREFIX@/share/doc/qldns-server/QLDNS_INSTALL.md
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=@SYSCONFDIR@/server.json
+
+[Service]
+Type=simple
+User=qldns
+Group=qldns
+ExecStartPre=@PREFIX@/bin/qldns-server check --config @SYSCONFDIR@/server.json
+ExecStart=@PREFIX@/bin/qldns-server serve --config @SYSCONFDIR@/server.json
+Restart=on-failure
+RestartSec=2s
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

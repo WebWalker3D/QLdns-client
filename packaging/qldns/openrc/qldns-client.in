@@ -1,0 +1,20 @@
+#!/sbin/openrc-run
+# SPDX-License-Identifier: CPAL-1.0
+description="QLdns local caching resolver"
+command="@PREFIX@/bin/qldns-client"
+command_args="daemon --config @SYSCONFDIR@/client.json"
+command_user="qldns:qldns"
+command_background=true
+pidfile="/run/qldns-client.pid"
+required_files="@SYSCONFDIR@/client.json"
+
+depend() {
+    need net
+    after firewall
+}
+
+start_pre() {
+    # daemon validates the configuration after OpenRC drops to command_user.
+    # A root preflight must not open a private key owned by the service user.
+    checkpath --directory --owner qldns:qldns --mode 0755 /run/qldns
+}
